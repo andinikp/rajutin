@@ -1,0 +1,7 @@
+import { DataManager } from "@/components/ui/DataManager";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { prisma } from "@/lib/prisma";
+import { optionSet, toPlain } from "@/lib/utils";
+
+const customerTypes = optionSet(["PELANGGAN_BARU", "REPEAT_ORDER"]);
+export default async function PelangganPage() { const data = toPlain(await prisma.customer.findMany({ orderBy: { createdAt: "desc" } })); return <><PageHeader title="Pelanggan" description="Simpan data pelanggan agar setiap pesanan lebih mudah ditangani."/><DataManager resource="customers" title="Pelanggan" data={data} columns={[{ key: "name", label: "Nama Pelanggan" }, { key: "phone", label: "Nomor WhatsApp" }, { key: "address", label: "Alamat" }, { key: "customerType", label: "Jenis", format: "status" }]} fields={[{ key: "name", label: "Nama Pelanggan", required: true, placeholder: "Nama lengkap pelanggan" }, { key: "phone", label: "Nomor WhatsApp", required: true, placeholder: "Contoh: 081234567890" }, { key: "address", label: "Alamat", type: "textarea", required: true, placeholder: "Kota atau alamat pengiriman" }, { key: "customerType", label: "Jenis Pelanggan", type: "select", required: true, options: [{ label: "Pilih jenis pelanggan", value: "" }, ...customerTypes] }]} filters={[{ key: "customerType", options: customerTypes, label: "Semua jenis" }]} searchPlaceholder="Cari nama atau nomor WhatsApp..."/></>; }

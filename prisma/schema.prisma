@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+}
+
+enum ProductStatus {
+  TERSEDIA
+  STOK_MENIPIS
+  HABIS
+}
+
+enum CustomerType {
+  PELANGGAN_BARU
+  REPEAT_ORDER
+}
+
+enum PaymentMethod {
+  TRANSFER_BANK
+  QRIS
+  COD
+  E_WALLET
+}
+
+enum PaymentStatus {
+  MENUNGGU_PEMBAYARAN
+  SUDAH_DIBAYAR
+  DIBATALKAN
+}
+
+enum OrderStatus {
+  MENUNGGU_KONFIRMASI
+  DIPROSES
+  DIKIRIM
+  SELESAI
+  DIBATALKAN
+}
+
+enum CustomProgressStatus {
+  MENUNGGU_PEMBAYARAN
+  MENUNGGU_BAHAN
+  DIPROSES
+  SELESAI_DIBUAT
+  DIKIRIM
+  SELESAI
+  DIBATALKAN
+}
+
+enum StockStatus {
+  AMAN
+  HAMPIR_HABIS
+  HABIS
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(ADMIN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id        String        @id @default(cuid())
+  name      String
+  category  String
+  price     Decimal       @db.Decimal(12, 2)
+  stock     Int
+  status    ProductStatus @default(TERSEDIA)
+  orders    Order[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model Customer {
+  id           String       @id @default(cuid())
+  name         String
+  phone        String
+  address      String
+  customerType CustomerType @default(PELANGGAN_BARU)
+  orders       Order[]
+  customOrders CustomOrder[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Order {
+  id            String        @id @default(cuid())
+  orderDate     DateTime
+  customerId    String
+  productId     String
+  quantity      Int
+  unitPrice     Decimal       @db.Decimal(12, 2)
+  totalPrice    Decimal       @db.Decimal(12, 2)
+  paymentMethod PaymentMethod
+  paymentStatus PaymentStatus @default(MENUNGGU_PEMBAYARAN)
+  orderStatus   OrderStatus   @default(MENUNGGU_KONFIRMASI)
+  customer      Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  product       Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model CustomOrder {
+  id             String               @id @default(cuid())
+  orderDate      DateTime
+  customerId     String
+  productType    String
+  color          String
+  size           String
+  designNote     String
+  deadline       DateTime
+  progressStatus CustomProgressStatus @default(MENUNGGU_PEMBAYARAN)
+  estimatedPrice Decimal              @db.Decimal(12, 2)
+  customer       Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+}
+
+model Material {
+  id           String      @id @default(cuid())
+  materialName String
+  color        String
+  stockInitial Int
+  stockUsed    Int         @default(0)
+  stockFinal   Int
+  unit         String
+  minimumStock Int
+  stockStatus  StockStatus @default(AMAN)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model FinancialReport {
+  id              String   @id @default(cuid())
+  date            DateTime
+  income          Decimal  @db.Decimal(12, 2)
+  materialCost    Decimal  @db.Decimal(12, 2)
+  packagingCost   Decimal  @db.Decimal(12, 2)
+  operationalCost Decimal  @db.Decimal(12, 2)
+  netProfit       Decimal  @db.Decimal(12, 2)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}

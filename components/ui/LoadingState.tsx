@@ -1,0 +1,1 @@
+export function LoadingState() { return <div className="flex min-h-40 items-center justify-center"><span className="h-8 w-8 animate-spin rounded-full border-4 border-mint-100 border-t-mint-500"/><span className="sr-only">Memuat data...</span></div>; }

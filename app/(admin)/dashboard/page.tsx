@@ -1,0 +1,17 @@
+import { BarChart3, Box, CircleDollarSign, PackageCheck, ShoppingBag, Users } from "lucide-react";
+import { DashboardCharts } from "@/components/charts/DashboardCharts";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { StatCard } from "@/components/ui/StatCard";
+import { prisma } from "@/lib/prisma";
+import { formatRupiah, labelize } from "@/lib/utils";
+
+const grouped = <T extends Record<string, unknown>>(items: T[], key: keyof T) => Object.entries(items.reduce<Record<string, number>>((result, item) => { const group = String(item[key]); result[group] = (result[group] || 0) + 1; return result; }, {})).map(([name, value]) => ({ name: labelize(name), value }));
+
+export default async function DashboardPage() {
+  const [financials, orders, customers, customs, materials] = await Promise.all([prisma.financialReport.findMany({ orderBy: { date: "asc" } }), prisma.order.findMany({ include: { product: true, customer: true }, orderBy: { orderDate: "desc" } }), prisma.customer.count(), prisma.customOrder.findMany(), prisma.material.findMany({ orderBy: { stockFinal: "asc" } })]);
+  const income = financials.reduce((sum, item) => sum + Number(item.income), 0); const profit = financials.reduce((sum, item) => sum + Number(item.netProfit), 0); const lowMaterials = materials.filter((item) => item.stockStatus !== "AMAN");
+  const productData = Object.entries(orders.reduce<Record<string, number>>((result, order) => { result[order.product.name] = (result[order.product.name] || 0) + order.quantity; return result; }, {})).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value).slice(0, 5);
+  const trendData = financials.map((item) => ({ name: new Intl.DateTimeFormat("id-ID", { month: "short" }).format(item.date), value: Number(item.income) }));
+  const customData = grouped(customs, "progressStatus"); const colorData = grouped(customs, "color").sort((a, b) => b.value - a.value).slice(0, 6);
+  return <><PageHeader title="Dashboard" description="Ringkasan kondisi bisnis Rajut.in hari ini."/><div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"><StatCard title="Total Pendapatan" value={formatRupiah(income)} hint="Akumulasi catatan keuangan" icon={<CircleDollarSign className="h-5 w-5"/>}/><StatCard title="Total Pesanan" value={String(orders.length)} hint="Pesanan siap stok tercatat" icon={<ShoppingBag className="h-5 w-5"/>} tone="lavender"/><StatCard title="Total Pelanggan" value={String(customers)} hint="Data pelanggan aktif" icon={<Users className="h-5 w-5"/>} tone="sand"/><StatCard title="Laba Bersih" value={formatRupiah(profit)} hint="Setelah biaya produksi" icon={<BarChart3 className="h-5 w-5"/>} tone="mint"/><StatCard title="Pesanan Custom" value={String(customs.length)} hint="Perlu dipantau progresnya" icon={<PackageCheck className="h-5 w-5"/>} tone="lavender"/><StatCard title="Stok Hampir Habis" value={String(lowMaterials.length)} hint="Bahan butuh perhatian" icon={<Box className="h-5 w-5"/>} tone="rose"/></div><DashboardCharts productData={productData} trendData={trendData} customData={customData} colorData={colorData} materials={lowMaterials.map((item) => ({ id: item.id, materialName: item.materialName, color: item.color, stockFinal: item.stockFinal, unit: item.unit, stockStatus: item.stockStatus }))} latestOrders={orders.slice(0, 5).map((order) => ({ id: order.id, customer: order.customer.name, product: order.product.name, total: Number(order.totalPrice), status: order.orderStatus }))}/></>;
+}

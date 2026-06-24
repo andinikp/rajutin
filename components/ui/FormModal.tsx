@@ -1,0 +1,4 @@
+"use client";
+import { ReactNode } from "react";
+import { X } from "lucide-react";
+export function FormModal({ open, title, children, onClose }: { open: boolean; title: string; children: ReactNode; onClose: () => void }) { if (!open) return null; return <div className="fixed inset-0 z-40 overflow-y-auto bg-taupe-900/30 p-3 sm:p-6"><div className="mx-auto my-4 w-full max-w-2xl rounded-3xl bg-white p-5 shadow-soft sm:my-10 sm:p-7"><div className="mb-5 flex items-start justify-between gap-4"><div><h2 className="text-xl font-bold text-taupe-900">{title}</h2><p className="mt-1 text-sm text-taupe-500">Lengkapi informasi di bawah ini.</p></div><button onClick={onClose} aria-label="Tutup formulir" className="rounded-xl p-2 text-taupe-500 hover:bg-taupe-50"><X className="h-5 w-5"/></button></div>{children}</div></div>; }

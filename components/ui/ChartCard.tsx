@@ -1,0 +1,2 @@
+import { ReactNode } from "react";
+export function ChartCard({ title, subtitle, children, className = "" }: { title: string; subtitle?: string; children: ReactNode; className?: string }) { return <section className={`rounded-3xl border border-taupe-100 bg-white p-5 shadow-card ${className}`}><div className="mb-4"><h2 className="font-bold text-taupe-900">{title}</h2>{subtitle && <p className="mt-0.5 text-sm text-taupe-500">{subtitle}</p>}</div>{children}</section>; }
