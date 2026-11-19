@@ -1,5 +1,17 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
+import { SidebarProvider } from "@/components/layout/SidebarContext";
 import { requireSession } from "@/lib/auth";
+import AdminMain from "./AdminMain";
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) { const user = await requireSession(); return <div className="min-h-screen bg-ivory"><Sidebar/><main className="min-h-screen p-4 pt-5 lg:ml-64 lg:p-8"><Topbar name={user.name}/>{children}</main></div>; }
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const user = await requireSession();
+  return (
+    <SidebarProvider>
+      <div className="min-h-screen bg-ivory">
+        <Sidebar />
+        <AdminMain name={user.name}>{children}</AdminMain>
+      </div>
+    </SidebarProvider>
+  );
+}
